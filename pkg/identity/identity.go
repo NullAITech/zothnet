@@ -140,6 +140,86 @@ func (id *Identity) Fingerprint() string {
 	return hex.EncodeToString(sum[:8])
 }
 
+// SafetyNumber returns a deterministic 16-digit (4x4) Signal-style Short Authentication
+// String (SAS) derived from both Ed25519 signing and X25519 encryption public keys.
+func (id *Identity) SafetyNumber() string {
+	if id == nil {
+		return "0000 0000 0000 0000"
+	}
+	return SafetyNumberForKeys(id.SignPubHex, id.BoxPubHex)
+}
+
+// SafetyNumberForKeys derives a 16-digit (4x4) Short Authentication String from
+// hex-encoded Ed25519 and X25519 public keys via iterated SHA-256 stretching.
+func SafetyNumberForKeys(signPubHex, boxPubHex string) string {
+	sp := strings.ToLower(strings.TrimSpace(signPubHex))
+	bp := strings.ToLower(strings.TrimSpace(boxPubHex))
+	if bp == "" && sp == "" {
+		return ""
+	}
+	seed := []byte("ZOTH_SAS_V1|" + sp + "|" + bp)
+	digest := sha256.Sum256(seed)
+	for i := 0; i < 64; i++ {
+		var buf [64]byte
+		copy(buf[:32], digest[:])
+		copy(buf[32:], seed[:minInt(len(seed), 32)])
+		digest = sha256.Sum256(buf[:])
+	}
+	return formatSASDigits(digest[:])
+}
+
+// PairwiseSafetyNumber computes a symmetric 16-digit (4x4) SAS shared between two peers
+// so both devices render the exact same verification code regardless of who initiated.
+func PairwiseSafetyNumber(localSignHex, localBoxHex, remoteSignHex, remoteBoxHex string) string {
+	a := strings.ToLower(strings.TrimSpace(localBoxHex))
+	b := strings.ToLower(strings.TrimSpace(remoteBoxHex))
+	if a == "" || b == "" {
+		if b != "" {
+			return SafetyNumberForKeys(remoteSignHex, remoteBoxHex)
+		}
+		return SafetyNumberForKeys(localSignHex, localBoxHex)
+	}
+	sa := strings.ToLower(strings.TrimSpace(localSignHex))
+	sb := strings.ToLower(strings.TrimSpace(remoteSignHex))
+
+	// Include signing key only when both peers have it so symmetric beacons match identically
+	var partA, partB string
+	if sa != "" && sb != "" {
+		partA = a + ":" + sa
+		partB = b + ":" + sb
+	} else {
+		partA = a
+		partB = b
+	}
+	if partA > partB {
+		partA, partB = partB, partA
+	}
+	seed := []byte("ZOTH_PAIRWISE_SAS_V1|" + partA + "|" + partB)
+	digest := sha256.Sum256(seed)
+	for i := 0; i < 64; i++ {
+		var buf [64]byte
+		copy(buf[:32], digest[:])
+		copy(buf[32:], seed[:minInt(len(seed), 32)])
+		digest = sha256.Sum256(buf[:])
+	}
+	return formatSASDigits(digest[:])
+}
+
+func formatSASDigits(digest []byte) string {
+	g0 := binary.BigEndian.Uint32(digest[0:4]) % 10000
+	g1 := binary.BigEndian.Uint32(digest[4:8]) % 10000
+	g2 := binary.BigEndian.Uint32(digest[8:12]) % 10000
+	g3 := binary.BigEndian.Uint32(digest[12:16]) % 10000
+	return fmt.Sprintf("%04d %04d %04d %04d", g0, g1, g2, g3)
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
 // GetAlias returns the node's current alias in a thread-safe manner.
 func (id *Identity) GetAlias() string {
 	if id == nil {

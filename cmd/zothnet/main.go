@@ -25,7 +25,7 @@ import (
 	"github.com/1nc0gn30/zothnet/pkg/web"
 )
 
-const version = "1.3.0"
+const version = "1.7.0"
 
 // ANSI Color and Styling Codes (Uncommon Web Terminal Palette)
 const (

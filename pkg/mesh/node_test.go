@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/1nc0gn30/zothnet/pkg/discovery"
 	"github.com/1nc0gn30/zothnet/pkg/identity"
 	"github.com/1nc0gn30/zothnet/pkg/onion"
 	"github.com/1nc0gn30/zothnet/pkg/storage"
@@ -289,7 +290,17 @@ func TestPeerScoringSelectionOptimization(t *testing.T) {
 	_ = origin.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portFast))
 	_ = origin.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portSlow))
 
-	time.Sleep(100 * time.Millisecond)
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		origin.peersMu.RLock()
+		_, hasFast := origin.peers[idFast.BoxPubHex]
+		_, hasSlow := origin.peers[idSlow.BoxPubHex]
+		origin.peersMu.RUnlock()
+		if hasFast && hasSlow {
+			break
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
 
 	// Manually set fast relay to have high score & low latency, and slow relay to have low score & high latency
 	origin.peersMu.Lock()
@@ -395,5 +406,151 @@ func TestP2PBlockSwarmExchange(t *testing.T) {
 
 	if !nodeB.Storage().HasBlock(blk.CID) {
 		t.Fatalf("Expected nodeB to have persisted block %s in local CAS", blk.CID)
+	}
+}
+
+func TestNearbyWifiInjectHandshakeAndEncryptedAEADMessage(t *testing.T) {
+	portA := getFreePort(t)
+	portB := getFreePort(t)
+
+	idA, err := identity.Generate("Cipher-Alpha")
+	if err != nil {
+		t.Fatal(err)
+	}
+	idB, err := identity.Generate("Vortex-Bravo")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	nodeA, err := NewNode(idA, portA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodeA.SetGuard(onion.NewGuardWithRate(1000))
+	if err := nodeA.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer nodeA.Stop()
+
+	nodeB, err := NewNode(idB, portB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodeB.SetGuard(onion.NewGuardWithRate(1000))
+	if err := nodeB.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer nodeB.Stop()
+
+	// 1. Generate Node B's real Ed25519-signed presence beacon (as broadcast over Wi-Fi Direct DNS-SD)
+	beaconB, err := nodeB.SignedPresenceBeacon()
+	if err != nil {
+		t.Fatalf("SignedPresenceBeacon failed: %v", err)
+	}
+
+	// 2. Reject a forged/tampered nearby Wi-Fi injection
+	if _, err := nodeA.IngestNearbyPeer(discovery.NearbyInjectRequest{
+		BoxPubHex:       beaconB.BoxPubHex,
+		SignPubHex:      beaconB.SignPubHex,
+		Fingerprint:     beaconB.Fingerprint,
+		Alias:           "Tampered-Imposter",
+		IP:              "127.0.0.1",
+		Port:            portB,
+		Transport:       discovery.TransportWifiDirect,
+		RSSI:            -46,
+		BeaconVersion:   beaconB.Version,
+		BeaconTimestamp: beaconB.Timestamp,
+		BeaconNonce:     beaconB.Nonce,
+		BeaconSignature: beaconB.Signature,
+	}); err == nil {
+		t.Fatalf("expected tampered nearby Wi-Fi beacon to be rejected")
+	}
+
+	// 3. Inject genuine signed Wi-Fi Direct discovery into Node A -> auto-triggers X25519 handshake!
+	ingested, err := nodeA.IngestNearbyPeer(discovery.NearbyInjectRequest{
+		BoxPubHex:       beaconB.BoxPubHex,
+		SignPubHex:      beaconB.SignPubHex,
+		Fingerprint:     beaconB.Fingerprint,
+		Alias:           beaconB.Alias,
+		DeviceAddress:   "02:aa:bb:cc:dd:ee",
+		IP:              "127.0.0.1",
+		Port:            portB,
+		Transport:       discovery.TransportWifiDirect,
+		RSSI:            -44,
+		BeaconVersion:   beaconB.Version,
+		BeaconTimestamp: beaconB.Timestamp,
+		BeaconNonce:     beaconB.Nonce,
+		BeaconSignature: beaconB.Signature,
+	})
+	if err != nil {
+		t.Fatalf("valid nearby Wi-Fi Direct inject failed: %v", err)
+	}
+	if !ingested.CryptoVerified {
+		t.Fatalf("expected ingested peer to be CryptoVerified=true")
+	}
+
+	// 4. Wait for real forward-secret X25519+Ed25519 handshake completion on Node A
+	deadline := time.Now().Add(3 * time.Second)
+	handshakeOK := false
+	for time.Now().Before(deadline) {
+		snap := nodeA.GetNearbySnapshot()
+		for _, p := range snap.Peers {
+			if p.BoxPubHex == idB.BoxPubHex && p.HandshakeDone && p.Connected {
+				handshakeOK = true
+				break
+			}
+		}
+		if handshakeOK {
+			break
+		}
+		time.Sleep(40 * time.Millisecond)
+	}
+	if !handshakeOK {
+		t.Fatalf("expected forward-secret X25519 handshake to complete over Wi-Fi UDP")
+	}
+
+	// 5. Subscribe on Node B and send real ChaCha20-Poly1305 AEAD message from Node A
+	subB := nodeB.Subscribe()
+	defer nodeB.Unsubscribe(subB)
+
+	secretMsg := "Encrypted Wi-Fi Direct AEAD payload verified end-to-end!"
+	res, err := nodeA.SendNearbyMessage(idB.NodeID(), "", secretMsg)
+	if err != nil {
+		t.Fatalf("SendNearbyMessage failed: %v", err)
+	}
+	if res["cipher"] != "ChaCha20-Poly1305-AEAD" {
+		t.Fatalf("unexpected cipher suite: %v", res["cipher"])
+	}
+
+	select {
+	case evt := <-subB:
+		if evt.Content != secretMsg {
+			t.Fatalf("decrypted message mismatch: got %q, want %q", evt.Content, secretMsg)
+		}
+		if evt.FromID != idA.NodeID() {
+			t.Fatalf("unexpected sender ID: got %q, want %q", evt.FromID, idA.NodeID())
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatalf("timed out waiting for AEAD-encrypted nearby message on Node B")
+	}
+
+	// 6. Verify tampered ChaCha20-Poly1305 direct frame is silently dropped by Node B
+	var wrongKey [32]byte
+	for i := range wrongKey {
+		wrongKey[i] = byte(i + 9)
+	}
+	tamperedFrame, err := onion.EncodeDirectData(idA.BoxPub, wrongKey, onion.SubtypeChat, []byte("FORGED-PACKET"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tamperedFrame[65] ^= 0xFF
+	addrB, _ := net.ResolveUDPAddr("udp4", fmt.Sprintf("127.0.0.1:%d", portB))
+	_, _ = nodeA.conn.WriteToUDP(tamperedFrame[:], addrB)
+
+	select {
+	case unexpected := <-subB:
+		t.Fatalf("Node B must reject tampered AEAD packet, but delivered: %+v", unexpected)
+	case <-time.After(250 * time.Millisecond):
+		// Good: tampered packet rejected by Poly1305 tag check!
 	}
 }

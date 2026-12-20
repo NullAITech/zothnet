@@ -10,13 +10,14 @@ import (
 
 // Guard enforces strict protocol conformity, anti-replay, and anti-abuse policies
 type Guard struct {
-	mu            sync.RWMutex
-	replayCache   map[string]time.Time
-	bannedIPs     map[string]time.Time
-	rateLimits    map[string]*rateBucket
-	maxPacketsSec int
-	stopCh        chan struct{}
-	stopOnce      sync.Once
+	mu             sync.RWMutex
+	replayCache    map[string]time.Time
+	bannedIPs      map[string]time.Time
+	rateLimits     map[string]*rateBucket
+	fileRateLimits map[string]*rateBucket
+	maxPacketsSec  int
+	stopCh         chan struct{}
+	stopOnce       sync.Once
 }
 
 type rateBucket struct {
@@ -35,11 +36,12 @@ func NewGuardWithRate(maxPacketsSec int) *Guard {
 		maxPacketsSec = 60
 	}
 	g := &Guard{
-		replayCache:   make(map[string]time.Time),
-		bannedIPs:     make(map[string]time.Time),
-		rateLimits:    make(map[string]*rateBucket),
-		maxPacketsSec: maxPacketsSec,
-		stopCh:        make(chan struct{}),
+		replayCache:    make(map[string]time.Time),
+		bannedIPs:      make(map[string]time.Time),
+		rateLimits:     make(map[string]*rateBucket),
+		fileRateLimits: make(map[string]*rateBucket),
+		maxPacketsSec:  maxPacketsSec,
+		stopCh:         make(chan struct{}),
 	}
 	// Background cleanup of expired replay cache and bans
 	go g.cleanupLoop()
@@ -77,25 +79,50 @@ func (g *Guard) ValidateInbound(remoteAddr *net.UDPAddr, frame RawPacket) bool {
 	}
 
 	// 2. Token Bucket Rate Limiting (Anti-Flood)
-	bucket, exists := g.rateLimits[ipStr]
-	if !exists {
-		bucket = &rateBucket{tokens: g.maxPacketsSec, lastCheck: now}
-		g.rateLimits[ipStr] = bucket
-	} else {
-		elapsed := now.Sub(bucket.lastCheck).Seconds()
-		bucket.tokens += int(elapsed * float64(g.maxPacketsSec))
-		if bucket.tokens > g.maxPacketsSec {
-			bucket.tokens = g.maxPacketsSec
+	// Encrypted TypeFileChunk (0x0B) transfers up to 4 MiB (~4,096 frames) use a dedicated
+	// high-throughput burst bucket so legitimate file drops never trip the control-plane limit.
+	if frame[4] == TypeFileChunk {
+		fileMax := g.maxPacketsSec * 80
+		if fileMax < 5000 {
+			fileMax = 5000
 		}
-		bucket.lastCheck = now
-	}
+		fb, exists := g.fileRateLimits[ipStr]
+		if !exists {
+			fb = &rateBucket{tokens: fileMax, lastCheck: now}
+			g.fileRateLimits[ipStr] = fb
+		} else {
+			elapsed := now.Sub(fb.lastCheck).Seconds()
+			fb.tokens += int(elapsed * float64(fileMax))
+			if fb.tokens > fileMax {
+				fb.tokens = fileMax
+			}
+			fb.lastCheck = now
+		}
+		if fb.tokens <= 0 {
+			return false
+		}
+		fb.tokens--
+	} else {
+		bucket, exists := g.rateLimits[ipStr]
+		if !exists {
+			bucket = &rateBucket{tokens: g.maxPacketsSec, lastCheck: now}
+			g.rateLimits[ipStr] = bucket
+		} else {
+			elapsed := now.Sub(bucket.lastCheck).Seconds()
+			bucket.tokens += int(elapsed * float64(g.maxPacketsSec))
+			if bucket.tokens > g.maxPacketsSec {
+				bucket.tokens = g.maxPacketsSec
+			}
+			bucket.lastCheck = now
+		}
 
-	if bucket.tokens <= 0 {
-		// Rate limit violated, trigger temporary 60-second backoff
-		g.bannedIPs[ipStr] = now.Add(60 * time.Second)
-		return false
+		if bucket.tokens <= 0 {
+			// Rate limit violated, trigger temporary 60-second backoff
+			g.bannedIPs[ipStr] = now.Add(60 * time.Second)
+			return false
+		}
+		bucket.tokens--
 	}
-	bucket.tokens--
 
 	// 3. Replay Protection: compute hash of frame
 	sum := sha256.Sum256(frame[:])

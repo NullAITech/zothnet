@@ -126,3 +126,39 @@ func TestRotateStealthAlias(t *testing.T) {
 		t.Errorf("Expected rotated alias '%s' to be saved in JSON file", newAlias)
 	}
 }
+
+func TestSafetyNumberAndPairwiseSymmetry(t *testing.T) {
+	idA, err := Generate("Cipher-Alpha")
+	if err != nil {
+		t.Fatal(err)
+	}
+	idB, err := Generate("Cipher-Bravo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	idC, err := Generate("Cipher-Charlie")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	sasA := idA.SafetyNumber()
+	if len(sasA) != 19 || len(strings.Fields(sasA)) != 4 {
+		t.Fatalf("expected 4x4 safety number format, got %q", sasA)
+	}
+	if sasA != idA.SafetyNumber() {
+		t.Fatalf("safety number must be deterministic")
+	}
+	if sasA == idB.SafetyNumber() {
+		t.Fatalf("distinct identities must produce distinct safety numbers")
+	}
+
+	ab := PairwiseSafetyNumber(idA.SignPubHex, idA.BoxPubHex, idB.SignPubHex, idB.BoxPubHex)
+	ba := PairwiseSafetyNumber(idB.SignPubHex, idB.BoxPubHex, idA.SignPubHex, idA.BoxPubHex)
+	if ab != ba {
+		t.Fatalf("pairwise safety number must be symmetric: %q vs %q", ab, ba)
+	}
+	ac := PairwiseSafetyNumber(idA.SignPubHex, idA.BoxPubHex, idC.SignPubHex, idC.BoxPubHex)
+	if ab == ac {
+		t.Fatalf("distinct peer pairs must produce distinct pairwise safety numbers")
+	}
+}

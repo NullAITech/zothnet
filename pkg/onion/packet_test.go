@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/1nc0gn30/zothnet/pkg/crypto"
 	"github.com/1nc0gn30/zothnet/pkg/identity"
 )
 
@@ -313,5 +314,117 @@ func TestOnionHeaderAndPayloadUseDistinctSubkeys(t *testing.T) {
 	tampered[110] ^= 0xFF
 	if _, err := PeelOnionLayer(tampered, dest.BoxPriv); err == nil {
 		t.Fatalf("expected PeelOnionLayer to reject tampered payload")
+	}
+}
+
+func TestSignedBeacon_VerifyAndRejectTamperAndUnsigned(t *testing.T) {
+	node, err := identity.Generate("SignedBeaconNode")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var nonce [16]byte
+	copy(nonce[:], []byte("0123456789abcdef"))
+	now := time.Now().Unix()
+
+	pkt, err := EncodeSignedBeacon(node.SignPriv, node.BoxPub, 42069, node.Alias, now, nonce)
+	if err != nil {
+		t.Fatalf("EncodeSignedBeacon failed: %v", err)
+	}
+	parsed, err := ParseSignedBeacon(pkt)
+	if err != nil {
+		t.Fatalf("ParseSignedBeacon failed: %v", err)
+	}
+	if parsed.Alias != node.Alias || parsed.ListenPort != 42069 || parsed.Timestamp != now {
+		t.Fatalf("parsed signed beacon fields mismatch: %+v", parsed)
+	}
+	if !bytes.Equal(parsed.BoxPub[:], node.BoxPub[:]) || !bytes.Equal(parsed.SignPub[:], node.SignPub) {
+		t.Fatalf("parsed signed beacon keys mismatch")
+	}
+
+	// Tamper with alias byte -> must fail Ed25519 signature verification
+	tamperedAlias := pkt
+	tamperedAlias[40] ^= 0x55
+	if _, err := ParseSignedBeacon(tamperedAlias); err == nil {
+		t.Fatalf("expected tampered beacon alias to be rejected")
+	}
+
+	// Tamper with signature byte -> must fail
+	tamperedSig := pkt
+	tamperedSig[150] ^= 0xFF
+	if _, err := ParseSignedBeacon(tamperedSig); err == nil {
+		t.Fatalf("expected tampered beacon signature to be rejected")
+	}
+
+	// Legacy unsigned beacon must be rejected by ParseSignedBeacon
+	unsignedPkt, err := EncodeBeacon(node.BoxPub, 42069, node.Alias)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ParseSignedBeacon(unsignedPkt); err == nil {
+		t.Fatalf("expected unsigned legacy beacon to be rejected")
+	}
+}
+
+func TestForwardSecretHandshake_InitRespKeyAgreementAndTamperRejection(t *testing.T) {
+	alice, err := identity.Generate("Alice-FS")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bob, err := identity.Generate("Bob-FS")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	aliceEphemPub, aliceEphemPriv, err := crypto.GenerateEphemeralKeypair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	bobEphemPub, bobEphemPriv, err := crypto.GenerateEphemeralKeypair()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var initNonce, respNonce [16]byte
+	copy(initNonce[:], []byte("init-nonce-12345"))
+	copy(respNonce[:], []byte("resp-nonce-67890"))
+
+	initPkt, err := EncodeHandshakeInit(alice.SignPriv, alice.BoxPub, aliceEphemPub, 42069, alice.Alias, time.Now().Unix(), initNonce)
+	if err != nil {
+		t.Fatalf("EncodeHandshakeInit failed: %v", err)
+	}
+	parsedInit, err := ParseHandshake(initPkt)
+	if err != nil {
+		t.Fatalf("ParseHandshake(init) failed: %v", err)
+	}
+
+	// Tamper with ephemeral pubkey inside HandshakeInit -> must fail Ed25519 verification
+	tamperedInit := initPkt
+	tamperedInit[75] ^= 0xAA
+	if _, err := ParseHandshake(tamperedInit); err == nil {
+		t.Fatalf("expected tampered HandshakeInit ephemeral key to be rejected")
+	}
+
+	respPkt, err := EncodeHandshakeResp(bob.SignPriv, bob.BoxPub, bobEphemPub, 42070, bob.Alias, time.Now().Unix(), respNonce, parsedInit.Nonce)
+	if err != nil {
+		t.Fatalf("EncodeHandshakeResp failed: %v", err)
+	}
+	parsedResp, err := ParseHandshake(respPkt)
+	if err != nil {
+		t.Fatalf("ParseHandshake(resp) failed: %v", err)
+	}
+	if !bytes.Equal(parsedResp.EchoNonce[:], initNonce[:]) {
+		t.Fatalf("HandshakeResp did not echo initiator nonce")
+	}
+
+	aliceKey, err := crypto.DeriveEphemeralHandshakeKey(aliceEphemPriv, parsedResp.EphemeralPub, alice.BoxPriv, bob.BoxPub, alice.BoxPub, initNonce, parsedResp.Nonce)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bobKey, err := crypto.DeriveEphemeralHandshakeKey(bobEphemPriv, parsedInit.EphemeralPub, bob.BoxPriv, alice.BoxPub, bob.BoxPub, parsedInit.Nonce, respNonce)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(aliceKey[:], bobKey[:]) {
+		t.Fatalf("Alice and Bob derived different forward-secret session keys")
 	}
 }
