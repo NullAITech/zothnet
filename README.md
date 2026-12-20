@@ -2,11 +2,11 @@
 
 ![ZothNet Hero Banner](docs/assets/images/zothnet_hero_banner.svg)
 
-# ZothNet v1.3.0 — Sovereign Darknet Overlay Mesh & Multi-Circuit Sphinx Mixnet
+# ZothNet v1.7.0 — Sovereign Darknet Overlay Mesh & Multi-Circuit Sphinx Mixnet
 
 <p>Zero-DNS, zero-cloud Go mesh daemon with Sphinx onion routing, pinned entry guards, SOCKS5 proxy, feeless Vaelor L1 DAG, and 11 sandboxed ZothApps.</p>
 
-[![Version](https://img.shields.io/badge/version-v1.3.0-B8860B?style=flat-square)](https://zothnet.nullai.tech/#downloads)
+[![Version](https://img.shields.io/badge/version-v1.7.0-B8860B?style=flat-square)](https://github.com/1nc0gn30/zothnet)
 [![License](https://img.shields.io/badge/license-MIT-38BDF8?style=flat-square)](LICENSE)
 [![Go](https://img.shields.io/badge/go-1.26+-00ADD8?style=flat-square)](go.mod)
 [![Platforms](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos%20%7C%20android-7928CA?style=flat-square)](https://zothnet.nullai.tech/#downloads)
@@ -24,6 +24,8 @@
 ZothNet compiles to a single Go binary (`cmd/zothnet`) backed by twelve packages (`pkg/*`) with an embedded web workstation on loopback `http://127.0.0.1:9900`, an optional hardened Electron/Chromium shell (`cmd/zothnet-browser`, `electron/`), an optional loopback RFC 1928 SOCKS5 onion proxy (`--socks5`), and a stdio Model Context Protocol JSON-RPC server (`zothnet mcp`, `protocolVersion: "2024-11-05"`).
 
 The dashboard follows Google Material 3 expressive tokens (dark baseline, dynamic shield states) with zero inline `onclick` handlers and delegated `data-action` controls.
+
+Version 1.7.0 adds nearby discovery when the wider mesh does not answer, rooms, and chunked file drop between peers. The workstation reports that version from `/api/status`. The public showcase is [zoth-tech.netlify.app/net](https://zoth-tech.netlify.app/net).
 
 ---
 
@@ -284,7 +286,7 @@ Licensed under **MIT**. Engineered by **Neal Frazier Tech** ([@1nc0gn30](https:/
 
 **What it does.** ZothNet — Zero-DNS P2P darknet mesh with 3-hop/5-hop Sphinx 1,280 B multi-circuit onion routing, pinned entry guards, per-domain stream isolation, pluggable transports, cover-traffic chaff, RFC 1928 SOCKS5 onion proxy, feeless Vaelor L1 DAG, Kademlia DHT, CAS parallel swarm, and 11 sandboxed ZothApps.
 
-**Category.** Swarm and Core · **Version.** 1.3.0 · **Execution type.** `local_cli`
+**Category.** Swarm and Core · **Version.** 1.7.0 · **Execution type.** `local_cli`
 
 **Architecture and ports.** Assigned loopback HTTP `localPort` **9900** (`http://127.0.0.1:9900`), UDP mesh `:42069`, optional loopback SOCKS5 (`--socks5 127.0.0.1:19281`).
 

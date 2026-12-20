@@ -121,7 +121,7 @@ func (s *Server) handleRequest(out io.Writer, req *JSONRPCRequest) {
 			},
 			"serverInfo": map[string]interface{}{
 				"name":    "zothnet-mcp",
-				"version": "1.3.0",
+				"version": "1.7.0",
 			},
 		})
 
