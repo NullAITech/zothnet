@@ -112,6 +112,15 @@ func main() {
 		case "circuits", "circuit", "onion":
 			runCircuits(os.Args[2:])
 			return
+		case "nearby":
+			runDeskCommand("/api/nearby", os.Args[2:], summarizeNearby)
+			return
+		case "room":
+			runDeskCommand("/api/room", os.Args[2:], summarizeRoom)
+			return
+		case "files":
+			runDeskCommand("/api/files", os.Args[2:], summarizeFiles)
+			return
 		case "mcp":
 			runMCP()
 			return
@@ -128,6 +137,25 @@ func main() {
 	}
 
 	runDaemon()
+}
+
+func runDeskCommand(path string, args []string, summarize func([]byte) string) {
+	jsonOut, err := deskFlags(args)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "[!] %v\n", err)
+		fmt.Fprintln(os.Stderr, "    Read-only desk commands: nearby, room, files. Add --json for the raw payload.")
+		os.Exit(2)
+	}
+	body, err := fetchLocalDesk(localDeskOrigin, path)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "[!] Error: ZothNet desk is offline. Run 'zothnet run' first.")
+		os.Exit(1)
+	}
+	if jsonOut {
+		fmt.Println(formatDeskJSON(body))
+		return
+	}
+	fmt.Print(summarize(body))
 }
 
 func hasFlag(flagName string) bool {
@@ -550,7 +578,7 @@ func runSend(args []string) {
 	defer resp.Body.Close()
 
 	body, _ := io.ReadAll(resp.Body)
-	fmt.Printf("[+] Dispatched Sphinx 1280B onion frame to %s\n", dest)
+	fmt.Printf("[+] Local daemon accepted the send to %s\n", dest)
 	fmt.Printf("    Response: %s\n", string(body))
 }
 
@@ -1152,11 +1180,14 @@ func printHelp() {
 
 Core Commands:
   run [options]      Start the ZothNet mesh node daemon (default)
-  monitor, top, tui  Launch real-time 60fps terminal telemetry dashboard
+  monitor, top, tui  Launch the terminal telemetry dashboard (750ms refresh)
   id [--json]        Display this node's cryptographic keys and passport
   status [--json]    Query status and live peer telemetry from local daemon
   peers [--json]     Display active peer table, latencies, and traffic stats
-  send <dest> <msg>  Transmit anonymous 3-hop Sphinx onion packet directly
+  nearby [--json]    List signed nearby peers on the loopback desk
+  room [--json]      Show the active encrypted room name, count, and key fingerprint
+  files [--json]     List encrypted file drops already on the loopback desk
+  send <dest> <msg>  Hand a message to the local daemon (Sphinx when peers exist, direct AEAD otherwise)
   broadcast <msg>    Publish a message to the public #general mesh topic
   mcp                Launch Model Context Protocol (MCP) JSON-RPC stdio server
   version            Print version information
@@ -1193,6 +1224,9 @@ Daemon Options:
 Examples:
   zothnet monitor
   zothnet peers
+  zothnet nearby
+  zothnet room
+  zothnet files
   zothnet apps save cyber-store --zml store.zml
   zothnet send zoth:81d5bf241b152eaf... "Sovereign darknet message"
   zothnet broadcast "Greetings to all nodes"

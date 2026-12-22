@@ -6,10 +6,7 @@ const starterAppZothDrive = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZothDrive • Client-Side Encrypted 1,280B Block Vault</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <title>ZothDrive • Client-Side Encrypted 1,200B CAS Blocks in 1,280B Frames</title>
   <style>
     :root {
       --bg: #FAF8F3;

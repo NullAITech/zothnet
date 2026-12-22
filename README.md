@@ -101,6 +101,7 @@ flowchart TD
 | Identity | `zothnet id [--json]` · `zothnet status [--json]` · `zothnet peers [--json]` | Ed25519/X25519 passport at `~/.zothnet/identity.json` |
 | Circuits | `zothnet circuits status` · `new-identity` · `isolate <domain>` · `config --hops 5hop --shield safest --transport tls-1.3-mimic --chaff max` | Hop modes `standard-3hop`, `paranoid-5hop`, `lan-direct` |
 | Mesh I/O | `zothnet send <zoth:pubkey_or_#topic> "msg"` · `zothnet broadcast "msg"` | `POST /api/send`, `POST /api/broadcast`, `GET /api/topics` |
+| Nearby desk | `zothnet nearby` · `zothnet room` · `zothnet files` | Read-only loopback views of `GET /api/nearby`, `GET /api/room`, and `GET /api/files`. Add `--json` for the payload. These commands do not send a message or a file. |
 | Apps | `zothnet apps list` · `apps compile app.zml app.html` · `apps save <slug> --zml/--html --name --desc` | Served at `/apps/<slug>/`; `GET /api/apps`, `POST /api/apps/save`, `POST /api/apps/delete` |
 | Names | `zothnet zns lookup portal.zoth` · `zothnet zns register mynode.zoth zoth://welcome` | `GET /api/resolve?domain=` · `POST /api/names` |
 | Ledger | `zothnet ledger balance` · `faucet [amount]` · `transfer <addr> <amt> [memo]` · `history` | `/api/ledger/{account,faucet,send,history,dag}` |

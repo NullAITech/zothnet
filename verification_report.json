@@ -175,12 +175,12 @@
     }
   },
   "screenshots": [
-    "~/NullAITech/zothnet/verification_shots/viewport_mobile_375x667.png",
-    "~/NullAITech/zothnet/verification_shots/viewport_tablet_768x1024.png",
-    "~/NullAITech/zothnet/verification_shots/viewport_desktop_1440x900.png",
-    "~/NullAITech/zothnet/verification_shots/crt_mode_green.png",
-    "~/NullAITech/zothnet/verification_shots/crt_mode_amber.png",
-    "~/NullAITech/zothnet/verification_shots/crt_mode_off.png"
+    "/opt/zothnet/verification_shots/viewport_mobile_375x667.png",
+    "/opt/zothnet/verification_shots/viewport_tablet_768x1024.png",
+    "/opt/zothnet/verification_shots/viewport_desktop_1440x900.png",
+    "/opt/zothnet/verification_shots/crt_mode_green.png",
+    "/opt/zothnet/verification_shots/crt_mode_amber.png",
+    "/opt/zothnet/verification_shots/crt_mode_off.png"
   ],
   "consoleErrors": [],
   "consoleWarnings": [],

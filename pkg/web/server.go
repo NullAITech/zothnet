@@ -2005,9 +2005,16 @@ func (s *Server) handleNearbyScan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.node.TriggerNearbyScan()
+	transports := []string{"mdns", "lan_udp"}
+	if nb := s.node.Nearby(); nb != nil {
+		snap := nb.Snapshot(nil)
+		if len(snap.ActiveTransports) > 0 {
+			transports = snap.ActiveTransports
+		}
+	}
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
 		"status":     "scan_triggered",
-		"transports": []string{"wifi_direct", "mdns", "lan_udp", "wifi_scan"},
+		"transports": transports,
 	})
 }
 

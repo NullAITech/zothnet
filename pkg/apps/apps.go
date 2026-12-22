@@ -543,9 +543,6 @@ const starterAppWelcome = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZothNet Sovereign Portal • Sandboxed Runtime</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #FAF8F3;
@@ -714,9 +711,6 @@ const starterAppGhostNotes = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ghost Notes • Amnesic Sovereign Scratchpad</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #FAF8F3;
@@ -862,9 +856,6 @@ const starterAppStorefront = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <title>ZothNet Sovereign Storefront • Feeless Vaelor L1 Settlement</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #FAF8F3;
@@ -1235,7 +1226,7 @@ const starterAppStorefront = `<!DOCTYPE html>
       const txHash = 'vlr_' + Math.random().toString(16).substring(2, 14) + Math.random().toString(16).substring(2, 14);
       const buyerId = currentAuth ? currentAuth.node_id : 'zoth:self-node';
 
-      details.innerHTML = 'Settlement Status: <strong style="color:var(--neon-emerald);">CONFIRMED (Sub-20ms DAG Finality)</strong><br>' +
+      details.innerHTML = 'Settlement Status: <strong>LOCAL RECEIPT. This page did not post the cart to the ledger.</strong><br>' +
         'Buyer Sovereign Device: <code>' + buyerId + '</code><br>' +
         'Merchant VLR Address: <code>vlr_host_immutable_settlement</code><br>' +
         'Total Debited: <strong>' + total + ' ◈ VLR ($0.00 Gas Fee)</strong><br>' +

@@ -7,9 +7,6 @@ const starterAppZothPub = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZothPub • Sovereign Markdown Publisher & Decentralized Press</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #FAF8F3;
@@ -526,7 +523,7 @@ const starterAppZothPub = `<!DOCTYPE html>
           <!-- Article loaded via JS -->
         </div>
         <div class="status-bar" id="reader-signature-bar">
-          <span>Cryptographic Signature: <strong id="read-sig-status">Verified Valid</strong></span>
+          <span>Cryptographic Signature: <strong id="read-sig-status">Local copy</strong></span>
           <span id="read-author-key">Ed25519: --</span>
         </div>
       </div>
@@ -829,7 +826,7 @@ const starterAppZothPub = `<!DOCTYPE html>
       list.unshift(newArt);
       saveArticles(list);
 
-      alert('Successfully cryptographically signed with Ed25519 and published to mesh!');
+      alert('Saved in this browser local store. This button did not sign the article or send it to the mesh.');
       postTitleInput.value = '';
       postContentInput.value = '';
       updatePreview();

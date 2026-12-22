@@ -6,7 +6,7 @@
   <title>ZothNet Sovereign Browser • Darknet Mesh & App Engine</title>
   
   <!-- SEO Metadata -->
-  <meta name="description" content="ZothNet is a sovereign darknet mesh browser. Access P2P messaging, feeless Vaelor L1 DAG settlements, encrypted file sharing, and 3-hop Sphinx mixnet onion routing with zero-cloud architecture.">
+  <meta name="description" content="ZothNet is a peer-to-peer mesh workstation for local messaging, a local Vaelor ledger, and encrypted file sharing. Discovery uses mDNS, UDP port 42069, and optional STUN.">
   
   <!-- OpenGraph Metadata -->
   <meta property="og:title" content="ZothNet • Sovereign Darknet Mesh & Mobile App Engine">
@@ -21,7 +21,7 @@
   <meta name="twitter:site" content="@1nc0gn30">
   <meta name="twitter:creator" content="@1nc0gn30">
   <meta name="twitter:title" content="ZothNet • Sovereign Darknet Mesh & Mobile App Engine">
-  <meta name="twitter:description" content="When cellular networks drop, ZothNet keeps you connected. 3-hop Sphinx mixnet, feeless Vaelor L1 DAG, zero cloud servers.">
+  <meta name="twitter:description" content="ZothNet local mesh workstation. Messaging, a local Vaelor ledger, and encrypted file sharing over mDNS and UDP port 42069.">
   <meta name="twitter:image" content="https://zothnet.nullai.tech/og-banner.jpg">
   
   <!-- Schema.org JSON-LD @graph (WebApplication + FAQPage) -->
@@ -33,7 +33,7 @@
         "@type": "WebApplication",
         "name": "ZothNet Sovereign Darknet Mesh",
         "url": "https://zothnet.nullai.tech/",
-        "description": "Zero-dependency decentralized peer-to-peer darknet mesh workstation, 3-hop Sphinx mixnet, 1,280-byte constant MTU frames, and feeless Vaelor L1 account lattice DAG.",
+        "description": "Peer-to-peer mesh workstation with 1,280-byte frames, a local Vaelor ledger, and discovery over mDNS, UDP port 42069, and optional STUN.",
         "creator": {
           "@type": "Person",
           "name": "1nc0gn30",
@@ -53,7 +53,7 @@
             "name": "What is ZothNet?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "ZothNet is an air-gapped, zero-cloud peer-to-peer darknet mesh that provides blackout-proof messaging, feeless Vaelor L1 DAG settlements, and encrypted file sharing over local Wi-Fi, UDP, and ad-hoc networks without internet dependency."
+              "text": "ZothNet is a peer-to-peer mesh workstation for local messaging, a local Vaelor ledger, and encrypted file sharing. Desktop discovery uses mDNS and UDP port 42069. The daemon can query STUN servers when reflexive mapping is enabled."
             }
           },
           {
@@ -70,9 +70,7 @@
   }
   </script>
   
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+
   <style>
     /* =========================================================================
        EDITORIAL ALABASTER WHITE × SOVEREIGN GOLD & BRAILLE LATTICE TOKENS
@@ -4107,8 +4105,8 @@
             <div class="nearby-transport-strip">
               <div class="nearby-radio-pills" id="nearby-radio-pills">
                 <span class="nearby-radio-pill" data-radio="wifi_direct">● Wi-Fi Direct</span>
-                <span class="nearby-radio-pill live" data-radio="mdns">● mDNS</span>
-                <span class="nearby-radio-pill live" data-radio="lan_udp">● LAN UDP</span>
+                <span class="nearby-radio-pill" data-radio="mdns">● mDNS</span>
+                <span class="nearby-radio-pill" data-radio="lan_udp">● LAN UDP</span>
                 <span class="nearby-radio-pill" data-radio="wifi_scan">● Wi-Fi Scan</span>
               </div>
               <span id="nearby-security-telemetry" style="font-weight:700;">✓ 0 verified · ⊘ 0 blocked</span>
@@ -4116,8 +4114,8 @@
 
             <div class="nearby-list" id="nearby-wifi-list">
               <div style="text-align:center; padding:1.1rem 0.65rem; color:var(--text-dim); font-size:11px; line-height:1.5;">
-                Listening on <strong>_zothnet._tcp</strong> (Wi-Fi Direct + mDNS) &amp; signed UDP <strong>:42069</strong>.<br>
-                Nearby ZothNet devices appear here automatically with verified X25519 fingerprints &amp; Safety Numbers.
+                Desktop discovery uses mDNS <strong>_zothnet._tcp</strong> and signed UDP <strong>:42069</strong>. Wi-Fi Direct appears when the Android bridge is connected.<br>
+                Nearby ZothNet devices show here with verified X25519 fingerprints and safety numbers.
               </div>
             </div>
 
@@ -4157,7 +4155,7 @@
               <div class="transport-diag-tile">
                 <div class="transport-diag-head">
                   <span>mDNS (_zothnet._tcp)</span>
-                  <span class="diag-state-pill live" id="diag-pill-mdns">LISTENING</span>
+                  <span class="diag-state-pill" id="diag-pill-mdns">STANDBY</span>
                 </div>
                 <div class="transport-diag-copy">
                   Zero-config multicast service discovery across any shared Wi-Fi network or mobile hotspot. Links phones and desktops automatically in seconds.
@@ -4166,7 +4164,7 @@
               <div class="transport-diag-tile">
                 <div class="transport-diag-head">
                   <span>LAN UDP (:42069)</span>
-                  <span class="diag-state-pill live" id="diag-pill-lan_udp">LISTENING</span>
+                  <span class="diag-state-pill" id="diag-pill-lan_udp">STANDBY</span>
                 </div>
                 <div class="transport-diag-copy">
                   Signed subnet beacons + forward-secret X25519 key exchange. Every frame is padded to 1,280 bytes with ChaCha20-Poly1305 AEAD.
@@ -5126,7 +5124,7 @@
       </div>
 
       <p style="font-size:11.5px; color:var(--text-muted); margin:0; line-height:1.45;">
-        Share your Ed25519-signed <strong>zothnet://peer</strong> QR card to pin cryptographic trust off-grid — zero cloud, zero external CDN.
+        Share your Ed25519-signed <strong>zothnet://peer</strong> QR card from this machine. The dashboard page does not load an external font CDN.
       </p>
 
       <!-- Pure-SVG Local QR Verification Card -->
@@ -6850,13 +6848,18 @@
             <span class="onion-hop-meta">1,280B Sphinx</span>
           </div>
         `);
+        const liveHopCount = primary.hops.filter((h) => h.live_peer).length;
+        if (liveHopCount === 0) {
+          parts.push('<div class="onion-hop-meta">Local lesson circuit. These relays are generated on this node and are not live mesh peers.</div>');
+        }
         primary.hops.forEach((h) => {
           parts.push('<span class="onion-hop-arrow">→</span>');
+          const peerTag = h.live_peer ? 'live peer' : 'local relay';
           parts.push(`
             <div class="onion-hop-node ${h.pinned ? 'pinned-guard' : ''}">
               <span class="onion-hop-role">${escapeHtml(h.role)}${h.pinned ? ' 🔒' : ''}</span>
               <span class="onion-hop-name">${escapeHtml(h.alias)}</span>
-              <span class="onion-hop-meta">${escapeHtml(h.region || 'MESH')} · ${h.latency_ms}ms</span>
+              <span class="onion-hop-meta">${escapeHtml(h.region || 'MESH')} · ${h.latency_ms}ms · ${peerTag}</span>
             </div>
           `);
         });
@@ -7646,7 +7649,7 @@
       {
         title: "💾 ZothDrive & 💬 ZothChat (Secret Vaults & Burn Timers!)",
         badge: "⭐ CHAPTER 6 OF 12",
-        story: "Need to stash a secret file or send a message that self-destructs? 💥<br><br><strong>ZothDrive</strong> chops any file into 1,280-byte Sphinx puzzle blocks, encrypts them with AES-GCM-256, and generates a Merkle SHA-256 root CID (<code>zoth:cid:...</code>) you can share across the mesh! And with <strong>ZothChat</strong>, you can turn on <strong>Self-Destruct Burn Timers</strong> (like 10 seconds or 1 hour). When the timer counts down to zero, the message dissolves into dust and is cryptographically wiped from memory!",
+        story: "Need to stash a secret file or send a message that self-destructs? 💥<br><br><strong>ZothDrive</strong> stores CAS blocks of at most 1,200 bytes so they fit inside a 1,280-byte Sphinx frame. And with <strong>ZothChat</strong>, burn timers are a local client option. A timer on this page does not prove every peer wiped its copy.",
         normalView: `
           <div style="background:#090E1A; border:1px solid #1E293F; border-radius:8px; padding:0.6rem; font-family:var(--font-mono); font-size:11px;">
             <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
@@ -7783,10 +7786,10 @@
           <div style="background:#0B132B; border:1px solid #1C2B4E; border-radius:8px; padding:0.6rem; font-family:var(--font-mono); font-size:11px;">
             <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
               <span style="color:#00FFA3; font-weight:700;">⚡ Sphinx Circuit Topology</span>
-              <span style="color:#00E5FF; font-weight:700;">● 3 HOPS ACTIVE</span>
+              <span style="color:#00E5FF; font-weight:700;">● LESSON DIAGRAM</span>
             </div>
             <div style="background:#070C1B; border:1px solid #2B3D66; border-radius:6px; padding:0.4rem; font-size:10px; color:#8E9FB8;">
-              Guard (1.2ms) ➔ Middle (2.1ms) ➔ Exit (3.4ms)<br>
+              Sample drawing: Guard (1.2ms) ➔ Middle (2.1ms) ➔ Exit (3.4ms)<br>
               Amnesic Log: <span style="color:#00FFA3;">0 Telemetry Trackers • RAM-Only</span>
             </div>
           </div>
@@ -7869,14 +7872,14 @@
           <div class="lens-focus-box" style="border-color:#00E676; background:rgba(0,230,118,0.1);">
             <div class="pointing-arrow-sticker" style="background:#00E676; color:#000;">🌟 READY TO EXPLORE!</div>
             <div style="font-family:var(--font-comic); font-size:15px; font-weight:800; color:#00FFA3;">
-              🚀 ALL PROTOCOLS VERIFIED & ACTIVE
+              LESSON MAP
             </div>
             <div style="font-size:11.5px; color:#FFF; font-family:var(--font-mono); margin-top:0.4rem;">
-              • UDP 42069 Beaconing: ACTIVE<br>
-              • Sphinx Onion Routing: 3 HOPS<br>
-              • Vaelor DAG Settlement: READY<br>
-              • ZNS Name Resolution: ACTIVE<br>
-              • CAS Swarm Block Engine: ACTIVE
+              • UDP :42069 beacons<br>
+              • Sphinx path when peers exist<br>
+              • Vaelor local ledger<br>
+              • ZNS name resolution<br>
+              • CAS block engine
             </div>
           </div>
           <div class="layer-badges-list">
@@ -10259,7 +10262,7 @@
       if (!listEl) return;
 
       if (peers.length === 0) {
-        listEl.innerHTML = '<div style="text-align:center; padding:1.1rem 0.65rem; color:var(--text-dim); font-size:11px; line-height:1.5;">Listening on <strong>_zothnet._tcp</strong> (Wi-Fi Direct + mDNS) &amp; signed UDP <strong>:42069</strong>.<br>Nearby ZothNet devices appear here automatically with verified X25519 fingerprints &amp; Safety Numbers.</div>';
+        listEl.innerHTML = '<div style="text-align:center; padding:1.1rem 0.65rem; color:var(--text-dim); font-size:11px; line-height:1.5;">Desktop discovery uses mDNS <strong>_zothnet._tcp</strong> and signed UDP <strong>:42069</strong>. Wi-Fi Direct appears when the Android bridge is connected.<br>Nearby ZothNet devices show here with verified X25519 fingerprints and safety numbers.</div>';
         return;
       }
 
