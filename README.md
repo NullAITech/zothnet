@@ -6,10 +6,10 @@
 
 <p>Zero-DNS, zero-cloud Go mesh daemon with Sphinx onion routing, pinned entry guards, SOCKS5 proxy, feeless Vaelor L1 DAG, and 11 sandboxed ZothApps.</p>
 
-[![Version](https://img.shields.io/badge/version-v1.7.0-B8860B?style=flat-square)](https://github.com/1nc0gn30/zothnet)
+[![Version](https://img.shields.io/badge/version-v1.7.0-B8860B?style=flat-square)](https://github.com/NullAITech/zothnet)
 [![License](https://img.shields.io/badge/license-MIT-38BDF8?style=flat-square)](LICENSE)
 [![Go](https://img.shields.io/badge/go-1.26+-00ADD8?style=flat-square)](go.mod)
-[![Platforms](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos%20%7C%20android-7928CA?style=flat-square)](https://zothnet.nullai.tech/#downloads)
+[![Platforms](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos%20%7C%20android-7928CA?style=flat-square)](https://zoth.tech/net/#downloads)
 
 | Wire MTU | Circuit modes | Built-in apps | MCP tools |
 |---|---|---|---|
@@ -44,7 +44,7 @@ zothnet circuits status              # pinned guard, primary and isolated circui
 curl --socks5-hostname 127.0.0.1:19281 http://portal.zoth/api/status
 ```
 
-Open the workstation at `http://127.0.0.1:9900` and the ZML IDE at `https://zothnet.nullai.tech/zml/`.
+Open the workstation at `http://127.0.0.1:9900` and the ZML IDE at `https://zoth.tech/net/zml/`.
 
 ---
 
@@ -243,25 +243,25 @@ Inline previews and 60 fps MP4 clips with procedural audio (−14 LUFS):
 
 | Subsystem | Preview | Video asset |
 |---|---|---|
-| **Sphinx Mixnet (1,280 B constant MTU)** | <img src="docs/assets/videos/highlight1_mixnet.gif" width="220" alt="Sphinx Mixnet" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight1_mixnet.mp4) |
-| **Vaelor L1 Account-Lattice DAG** | <img src="docs/assets/videos/highlight2_dag.gif" width="220" alt="Vaelor DAG" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight2_dag.mp4) |
-| **ZML Declarative App Runtime** | <img src="docs/assets/videos/highlight3_zml.gif" width="220" alt="ZML Engine" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight3_zml.mp4) |
-| **3D Mixnet Topology and Kademlia DHT** | <img src="docs/assets/videos/highlight4_globe.gif" width="220" alt="3D Globe and DHT" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight4_globe.mp4) |
-| **CLI Braille Radar Monitor** | <img src="docs/assets/videos/highlight5_tui.gif" width="220" alt="CLI Monitor" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight5_tui.mp4) |
+| **Sphinx Mixnet (1,280 B constant MTU)** | <img src="docs/assets/videos/highlight1_mixnet.gif" width="220" alt="Sphinx Mixnet" /> | [Watch MP4](https://zoth.tech/net/assets/videos/highlight1_mixnet.mp4) |
+| **Vaelor L1 Account-Lattice DAG** | <img src="docs/assets/videos/highlight2_dag.gif" width="220" alt="Vaelor DAG" /> | [Watch MP4](https://zoth.tech/net/assets/videos/highlight2_dag.mp4) |
+| **ZML Declarative App Runtime** | <img src="docs/assets/videos/highlight3_zml.gif" width="220" alt="ZML Engine" /> | [Watch MP4](https://zoth.tech/net/assets/videos/highlight3_zml.mp4) |
+| **3D Mixnet Topology and Kademlia DHT** | <img src="docs/assets/videos/highlight4_globe.gif" width="220" alt="3D Globe and DHT" /> | [Watch MP4](https://zoth.tech/net/assets/videos/highlight4_globe.mp4) |
+| **CLI Braille Radar Monitor** | <img src="docs/assets/videos/highlight5_tui.gif" width="220" alt="CLI Monitor" /> | [Watch MP4](https://zoth.tech/net/assets/videos/highlight5_tui.mp4) |
 
 </details>
 
 <details>
 <summary><strong>Install, downloads, and open-access guarantee</strong></summary>
 
-One-line installers (hosted at [`zothnet.nullai.tech/#downloads`](https://zothnet.nullai.tech/#downloads) with `SHA256SUMS.txt`):
+One-line installers (hosted at [`zothnet.nullai.tech/#downloads`](https://zoth.tech/net/#downloads) with `SHA256SUMS.txt`):
 
 ```bash
 # Linux & macOS
-curl -fsSL https://zothnet.nullai.tech/install.sh | bash
+curl -fsSL https://zoth.tech/net/install.sh | bash
 
 # Windows PowerShell
-irm https://zothnet.nullai.tech/install.ps1 | iex
+irm https://zoth.tech/net/install.ps1 | iex
 ```
 
 Every binary, APK, CLI subcommand, MCP tool, and ZothApp in ZothNet is **100% free and unlocked by default** — zero paywalls, zero license keys, zero telemetry.
@@ -279,9 +279,9 @@ Optional support:
 
 Licensed under **MIT**. Engineered by **Neal Frazier Tech** ([@1nc0gn30](https://github.com/1nc0gn30)) with the [NullAI Platform](https://nullai.tech).
 
-- **Repository**: [github.com/1nc0gn30/zothnet](https://github.com/1nc0gn30/zothnet)
-- **Web Hub**: [https://zothnet.nullai.tech](https://zothnet.nullai.tech)
-- **ZML IDE and Spec**: [https://zothnet.nullai.tech/zml/](https://zothnet.nullai.tech/zml/)
+- **Repository**: [github.com/NullAITech/zothnet](https://github.com/NullAITech/zothnet)
+- **Web Hub**: [https://zoth.tech/net](https://zoth.tech/net)
+- **ZML IDE and Spec**: [https://zoth.tech/net/zml/](https://zoth.tech/net/zml/)
 
 ## Sovereign Surfaces
 
@@ -299,4 +299,4 @@ zothnet --json     # exit 0
 zothnet circuits status
 ```
 
-**Zoth Studio route.** https://zoth.nullai.tech/tools/zothnet
+**Zoth Studio route.** https://zoth.tech/tools/zothnet
